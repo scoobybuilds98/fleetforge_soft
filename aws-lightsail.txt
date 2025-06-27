@@ -1,0 +1,2 @@
+ MySQL root password: k7718H.Ax1:0
+Created a new user: fleetforge_user with password Fleet@2024!
