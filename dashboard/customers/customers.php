@@ -55,7 +55,7 @@ include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/header.php'); ?>
 
         </div>
         <script src="js/customers.js"></script>
-        <?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/footer.php'); ?>
+       
     </div>
 </div>
-
+ <?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/footer.php'); ?>

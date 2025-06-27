@@ -16,7 +16,9 @@ $customerId = $_GET['id'];
 try {
     $stmt = $pdo->prepare("
         SELECT 
-            l.id AS lease_id,
+            l.contract_number,
+            l.unit_number_snapshot,
+            l.template_name_snapshot,
             eu.unit_number AS equipment_unit,
             et.name AS template_name,
             l.start_date,

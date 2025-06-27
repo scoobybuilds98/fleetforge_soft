@@ -77,6 +77,11 @@ try {
         ':updated_by' => $data['updated_by'] ?? 'system',
         ':id' => $data['id']
     ]);
+// If lease was marked completed, set unit back to available
+if ($data['status'] === 'completed') {
+    $stmtUnit = $pdo->prepare("UPDATE equipment_units SET status = 'available' WHERE id = ?");
+    $stmtUnit->execute([$data['equipment_unit_id']]);
+}
 
     echo json_encode(["success" => true, "message" => "Lease updated successfully."]);
 

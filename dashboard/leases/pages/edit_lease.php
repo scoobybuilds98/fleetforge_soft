@@ -13,6 +13,16 @@
             <form id="editLeaseForm">
                 <input type="hidden" id="lease_id" name="id">
 
+                        <div class="col-md-4 mb-3">
+                        <label for="status" class="form-label">Status</label>
+                        <select class="form-select" id="status" name="status">
+                            <option value="active">Active</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label for="contract_number" class="form-label">Contract Number</label>
@@ -122,15 +132,7 @@
                         <input type="file" class="form-control" id="inspection_out_file" name="inspection_out_file" accept="application/pdf">
                     </div>
 
-                    <div class="col-md-4 mb-3">
-                        <label for="status" class="form-label">Status</label>
-                        <select class="form-select" id="status" name="status">
-                            <option value="active">Active</option>
-                            <option value="pending">Pending</option>
-                            <option value="completed">Completed</option>
-                            <option value="cancelled">Cancelled</option>
-                        </select>
-                    </div>
+
 
                     <div class="col-12">
                         <button type="submit" class="btn btn-primary">Update Lease</button>

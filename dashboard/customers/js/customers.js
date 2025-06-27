@@ -21,18 +21,32 @@ function loadCustomers() {
 }
 
 function renderCustomersTable(customers) {
+  const table = $('#customersTable');
+
+  // Step 1: Destroy DataTable if already initialized
+  if ($.fn.DataTable.isDataTable(table)) {
+    table.DataTable().clear().destroy();
+  }
+
+  // Step 2: Clear table body
   const tbody = document.querySelector("#customersTable tbody");
   tbody.innerHTML = "";
 
+  // Step 3: Add new rows
   customers.forEach((cust) => {
     const row = document.createElement("tr");
     row.setAttribute("data-id", cust.id);
+
+    if (cust.status === 'inactive') {
+      row.classList.add("table-secondary", "text-muted");
+    }
+
     row.innerHTML = `
       <td>${cust.contact_name}</td>
       <td>${cust.company_name}</td>
       <td>${cust.email}</td>
       <td>${cust.phone}</td>
-     <td><span class="badge bg-${statusColor(cust.status)}">${cust.status}</span></td>
+      <td><span class="badge bg-${statusColor(cust.status)}">${cust.status}</span></td>
       <td>
         <div class="btn-group">
           <a href="/fleetforge/dashboard/customers/pages/view_customer.php?id=${cust.id}" class="btn btn-view">View</a>
@@ -44,9 +58,13 @@ function renderCustomersTable(customers) {
     tbody.appendChild(row);
   });
 
-  // Initialize DataTable with sorting, filters, date formatting
-  initStandardDataTable('#customersTable', 0); // Sort by name by default
+  // Step 4: Wait a tick, then reinitialize DataTable
+  setTimeout(() => {
+    initStandardDataTable('#customersTable', 0);
+  }, 100);
 }
+
+
 
 function statusColor(status) {
   switch (status.toLowerCase()) {

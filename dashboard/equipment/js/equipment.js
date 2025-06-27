@@ -1,7 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
     loadTemplates();
-    loadUnits();
+    loadUnits(); // load initial units
+
+    document.getElementById('toggleInactiveUnits').addEventListener('change', function () {
+        const showInactive = this.checked;
+        loadUnits(showInactive);
+    });
 });
+
 
 // Load Equipment Templates
 function loadTemplates() {
@@ -69,6 +75,8 @@ function loadTemplates() {
       html += `</tbody></table></div>`;
       document.getElementById('templateTableContainer').innerHTML = html;
 
+      console.log("Total units rendered:", document.querySelectorAll("#equipmentUnitsTable tbody tr").length);
+
       // Initialize filters/sorting
       initStandardDataTable("#templatesTable", 0); // default sort by Name
     });
@@ -76,73 +84,14 @@ function loadTemplates() {
 
 
 // Load Equipment Units
-// function loadUnits() {
-//     fetch('/fleetforge/api/equipment/units/get_all_units.php')
-//         .then(res => res.json())
-//         .then(json => {
-//             let html = `
-//                 <table class="table table-striped table-bordered">
-//                     <thead>
-//                         <tr>
-//                             <th>Unit #</th>
-//                             <th>Template</th>
-//                             <th>VIN</th>
-//                             <th>Status</th>
-//                             <th>Yard</th>
-//                             <th>Ownership</th>
-//                             <th>Mileage</th>
-//                             <th>Actions</th>
-//                         </tr>
-//                     </thead>
-//                     <tbody>
-//             `;
-//                 if (json.success && json.units && json.units.length > 0) {
-//                 json.units.forEach(u => {
-//                     html += `
-//                         <tr>
-//                             <td>${u.unit_number}</td>
-//                             <td>${u.template_name ?? ''}</td>
-//                             <td>${u.vin ?? ''}</td>
-//                             <td>${
-//                                 u.tags && JSON.parse(u.tags).length
-//                                     ? (() => {
-//                                         const tag = JSON.parse(u.tags)[0];
-//                                         let color = 'secondary';
 
-//                                         if (tag === 'Ready for Lease') color = 'success';
-//                                         else if (tag === 'Maintenance') color = 'warning';
-//                                         else if (tag === 'Damaged' || tag === 'Total Loss') color = 'danger';
-//                                         else if (tag === 'In Service') color = 'primary';
-//                                         else if (tag === 'Out of Service') color = 'dark';
 
-//                                         return `<span class="badge badge-${color}">${tag}</span>`;
-//                                     })()
-//                                     : '<span class="text-muted">—</span>'
-//                             }</td>
-//                             <td>${u.yard_location ?? ''}</td>
-//                             <td>${u.ownership_type}</td>
-//                             <td>${u.mileage ?? 0}</td>
-//                             <td>
-//                                 <div class="btn-group">
-//                                 <a href="pages/units/view_unit.php?id=${u.id}" class="btn btn-view">View</a>
-//                                 <a href="pages/units/edit_unit.php?id=${u.id}" class="btn btn-edit">Edit</a>
-//                                 <button class="btn btn-delete" onclick="deleteUnit(${u.id})">Delete</button>
-//                                 </div>
-//                             </td>
-//                         </tr>
-//                     `;
-//                 });
-//             } else {
-//                 html += `<tr><td colspan="8" class="text-center">No equipment units found.</td></tr>`;
-//             }
+function loadUnits(includeInactive = false) {
+  const url = includeInactive 
+    ? '/fleetforge/api/equipment/units/get_all_units.php?include_inactive=true'
+    : '/fleetforge/api/equipment/units/get_all_units.php';
 
-//             html += `</tbody></table>`;
-//             document.getElementById('unitTableContainer').innerHTML = html;
-//         });
-// }
-
-function loadUnits() {
-  fetch('/fleetforge/api/equipment/units/get_all_units.php')
+  fetch(url)
     .then(res => res.json())
     .then(json => {
       let html = `
@@ -150,11 +99,11 @@ function loadUnits() {
           <thead class="table-light">
             <tr>
               <th>Unit #</th>
-              <th>Template</th>
+              <th>Equipment Type</th>
               <th>VIN</th>
               <th>Status</th>
               <th>Yard</th>
-              <th>Ownership</th>
+              <th>Active Lease</th>
               <th>Mileage</th>
               <th>Actions</th>
             </tr>
@@ -162,18 +111,21 @@ function loadUnits() {
           <tfoot>
             <tr class="filter-row">
               <th><input type="text" class="form-control form-control-sm" placeholder="Unit #"></th>
-              <th><input type="text" class="form-control form-control-sm" placeholder="Template"></th>
+              <th><input type="text" class="form-control form-control-sm" placeholder="Equipment Type"></th>
               <th><input type="text" class="form-control form-control-sm" placeholder="VIN"></th>
-              <th></th>
-              <th><input type="text" class="form-control form-control-sm" placeholder="Yard"></th>
               <th>
                 <select class="form-select form-select-sm">
                   <option value="">All</option>
-                  <option value="owned">Owned</option>
-                  <option value="rented">Rented</option>
+                  <option value="available">Available</option>
+                  <option value="reserved">Reserved</option>
+                  <option value="on_lease">On Lease</option>
+                  <option value="maintenance">Maintenance</option>
+                  <option value="inactive">Inactive</option>
                 </select>
               </th>
-              <th></th>
+              <th><input type="text" class="form-control form-control-sm" placeholder="Yard"></th>
+              <th><input type="text" class="form-control form-control-sm" placeholder="Lease #"></th>
+              <th><input type="text" class="form-control form-control-sm" placeholder="Mileage"></th>
               <th></th>
             </tr>
           </tfoot>
@@ -182,31 +134,19 @@ function loadUnits() {
 
       if (json.success && json.units && json.units.length > 0) {
         json.units.forEach(u => {
-          const tagBadge = (() => {
-            try {
-              const tag = JSON.parse(u.tags)[0];
-              let color = 'secondary';
-
-              if (tag === 'Ready for Lease') color = 'success';
-              else if (tag === 'Maintenance') color = 'warning';
-              else if (tag === 'Damaged' || tag === 'Total Loss') color = 'danger';
-              else if (tag === 'In Service') color = 'primary';
-              else if (tag === 'Out of Service') color = 'dark';
-
-              return `<span class="badge bg-${color}">${tag}</span>`;
-            } catch {
-              return '<span class="text-muted">—</span>';
-            }
-          })();
+          const statusBadge = `<span class="badge bg-${statusColor(u.status)}">${u.status}</span>`;
+          const activeLease = (u.lease_contract_number && u.lease_id)
+            ? `<a href="/fleetforge/dashboard/leases/pages/view_lease.php?id=${u.lease_id}">${u.lease_contract_number}</a>`
+            : '<span class="text-muted">—</span>';
 
           html += `
             <tr>
               <td>${u.unit_number}</td>
               <td>${u.template_name ?? ''}</td>
               <td>${u.vin ?? ''}</td>
-              <td>${tagBadge}</td>
-              <td>${u.yard_location ?? ''}</td>
-              <td>${u.ownership_type ?? ''}</td>
+              <td>${statusBadge}</td>
+              <td>${u.yard_location ?? '—'}</td>
+              <td>${activeLease}</td>
               <td>${u.mileage ?? 0}</td>
               <td>
                 <div class="btn-group">
@@ -225,10 +165,26 @@ function loadUnits() {
       html += `</tbody></table>`;
       document.getElementById('unitTableContainer').innerHTML = html;
 
+      console.log("Response from get_all_units:", json);
+      console.log("Total units received:", json.units?.length ?? 0);
+
+
       initStandardDataTable('#equipmentUnitsTable', 0); // sort by Unit #
     });
 }
 
+
+// Utility for consistent status badge color
+function statusColor(status) {
+  switch (status) {
+    case "available": return "success";
+    case "reserved": return "warning";
+    case "on_lease": return "primary";
+    case "maintenance": return "info";
+    case "inactive": return "secondary";
+    default: return "light";
+  }
+}
 
 // Delete Template
 function deleteTemplate(id) {
@@ -243,11 +199,21 @@ function deleteTemplate(id) {
 
 // Delete Unit
 function deleteUnit(id) {
-    if (!confirm("Are you sure you want to delete this equipment unit?")) return;
-    fetch(`/fleetforge/api/equipment/units/delete_unit.php?id=${id}`)
-        .then(res => res.json())
-        .then(json => {
-            if (json.success) loadUnits();
-            else alert(json.error || "Failed to delete equipment unit.");
-        });
+  if (!confirm("Are you sure you want to delete this unit?")) return;
+
+  fetch(`/fleetforge/api/equipment/units/delete_unit.php?id=${id}`)
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        alert("Unit marked as inactive.");
+        location.reload();
+      } else {
+        alert("Error: " + data.error);
+      }
+    })
+    .catch(err => {
+      console.error("Delete error:", err);
+      alert("An error occurred.");
+    });
 }
+

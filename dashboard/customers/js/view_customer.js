@@ -77,21 +77,32 @@ async function loadCustomerLeases() {
   const tbody = document.getElementById("customerLeaseTable");
   tbody.innerHTML = "";
 
-  if (!json.success || !json.data || json.data.length === 0) {
+  if (!json.success || (!json.open && !json.closed && !json.deleted)) {
     tbody.innerHTML = `<tr><td colspan="7" class="text-muted text-center">No leases found for this customer.</td></tr>`;
     return;
   }
 
-  json.data.forEach(lease => {
+  const allLeases = [...(json.open || []), ...(json.closed || []), ...(json.deleted || [])];
+
+  if (allLeases.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="7" class="text-muted text-center">No leases found for this customer.</td></tr>`;
+    return;
+  }
+
+  allLeases.forEach(lease => {
     const badgeColor = statusColor(lease.status);
+
+    const unitNumber = lease.unit_number_snapshot || lease.unit_number || '—';
+    const templateName = lease.template_name_snapshot || lease.template_name || '—';
+
     tbody.innerHTML += `
       <tr>
-        <td>${lease.id}</td>
-        <td>${lease.unit_number || '—'} - ${lease.template_name || '—'}</td>
-        <td>${lease.start_date}</td>
+        <td>${lease.contract_number || lease.id}</td>
+        <td>${unitNumber} - ${templateName}</td>
+        <td>${lease.start_date || '—'}</td>
         <td>${lease.end_date || '—'}</td>
         <td><span class="badge bg-${badgeColor}">${lease.status}</span></td>
-        <td>$${Number(lease.total_estimated_charge).toFixed(2)} / $${Number(lease.final_total_charge).toFixed(2)}</td>
+        <td>$${Number(lease.total_estimated_charge || 0).toFixed(2)} / $${Number(lease.final_total_charge || 0).toFixed(2)}</td>
         <td>
           <a href="/fleetforge/dashboard/leases/pages/view_lease.php?id=${lease.id}" class="btn btn-view btn-sm">View</a>
         </td>
@@ -99,8 +110,9 @@ async function loadCustomerLeases() {
     `;
   });
 
-  initStandardDataTable('#customerLeaseHistoryTable', 0); // Sort by Lease ID
+  initStandardDataTable('#customerLeaseHistoryTable', 0);
 }
+
 
 async function loadCustomLeaseRates() {
   if (!customerId) return;
@@ -111,29 +123,31 @@ async function loadCustomLeaseRates() {
 
   tbody.innerHTML = "";
 
-  if (!json.success || !json.data || json.data.length === 0) {
+  if (!json.success || !Array.isArray(json.data) || json.data.length === 0) {
     tbody.innerHTML = `<tr><td colspan="9" class="text-muted text-center">No custom lease rates found.</td></tr>`;
     return;
   }
 
   json.data.forEach(rate => {
+    const unitNumber = rate.unit_number_snapshot || rate.unit_number || '—';
+    const templateName = rate.template_name_snapshot || rate.template_name || '—';
+
     tbody.innerHTML += `
       <tr>
-        <td>${rate.lease_id}</td>
-        <td>${rate.equipment_unit || '—'} - ${rate.template_name || '—'}</td>
-        <td>${rate.start_date}</td>
+        <td>${rate.contract_number || '—'}</td>
+        <td>${rate.unit_number_snapshot || rate.equipment_unit || '—'} - ${rate.template_name_snapshot || rate.template_name || '—'}</td>
+        <td>${rate.start_date || '—'}</td>
         <td>${rate.end_date || '—'}</td>
-        <td>$${Number(rate.daily_rate).toFixed(2)}</td>
-        <td>$${Number(rate.weekly_rate).toFixed(2)}</td>
-        <td>$${Number(rate.monthly_rate).toFixed(2)}</td>
-        <td>$${Number(rate.estimated_mileage_rate).toFixed(2)}</td>
+        <td>$${Number(rate.daily_rate || 0).toFixed(2)}</td>
+        <td>$${Number(rate.weekly_rate || 0).toFixed(2)}</td>
+        <td>$${Number(rate.monthly_rate || 0).toFixed(2)}</td>
+        <td>$${Number(rate.estimated_mileage_rate || 0).toFixed(2)}</td>
         <td>${rate.rate_notes || '—'}</td>
       </tr>
     `;
   });
-  // Call this after table content is loaded
-initStandardDataTable('#customRatesTable', 0); // Default sort by Lease ID
 
+  initStandardDataTable('#customRatesTable', 0); // Sort by Lease ID or Contract #
 }
 
 

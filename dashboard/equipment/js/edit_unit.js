@@ -56,6 +56,12 @@ async function loadUnitData() {
   document.getElementById('inspection_notes').value = u.inspection_notes || '';
   document.getElementById('notes').value = u.notes || '';
 
+  // ✅ Set status dropdown
+  if (u.status) {
+    const statusSelect = document.getElementById('status');
+    if (statusSelect) statusSelect.value = u.status;
+  }
+
   if (u.tags) {
     const tags = JSON.parse(u.tags);
     const tagField = document.getElementById('tags');

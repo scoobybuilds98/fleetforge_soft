@@ -32,21 +32,19 @@ function loadCustomers() {
 }
 
 
-
-
 function loadAvailableEquipment() {
-    fetch("/fleetforge/api/equipment/units/get_all_units.php")
+    fetch("/fleetforge/api/equipment/units/get_available_units.php")
         .then(res => res.json())
         .then(json => {
             const select = document.getElementById("equipment_unit_id");
             select.innerHTML = `<option value="">-- Select Equipment Unit --</option>`;
 
-            const units = json.data || json;
+            if (!json.success || !Array.isArray(json.units)) return;
 
-            units.forEach(u => {
+            json.units.forEach(u => {
                 const opt = document.createElement("option");
                 opt.value = u.id;
-                opt.textContent = `UNIT (${u.unit_number}) - ${u.template_name || "Unknown"} - ${u.status}`;
+                opt.textContent = `UNIT (${u.unit_number}) - ${u.template_name || "Unknown"}`;
                 select.appendChild(opt);
             });
         })
@@ -54,6 +52,7 @@ function loadAvailableEquipment() {
             console.error("Error loading equipment:", err);
         });
 }
+
 
 
 function submitLeaseForm() {

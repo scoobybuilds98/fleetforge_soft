@@ -20,6 +20,7 @@ try {
         cvi_expiry, registration_expiry, mvi_expiry, insurance_expiry,
         inspection_notes, notes, tags, mileage,
         registration_interval_days, cvi_interval_days, mvi_interval_days,
+        `status`,
         created_at, updated_at
     ) VALUES (
         :template_id, :unit_number, :vin, :gps_device_id, :tracking_provider,
@@ -28,6 +29,7 @@ try {
         :cvi_expiry, :registration_expiry, :mvi_expiry, :insurance_expiry,
         :inspection_notes, :notes, :tags, :mileage,
         :registration_interval_days, :cvi_interval_days, :mvi_interval_days,
+        :status,
         :created_at, :updated_at
     )");
 
@@ -52,10 +54,11 @@ try {
         ':inspection_notes' => $data['inspection_notes'] ?? null,
         ':notes' => $data['notes'] ?? null,
         ':tags' => isset($data['tags']) ? json_encode($data['tags']) : null,
-        ':mileage' => isset($data['mileage']) ? (int)$data['mileage'] : 0 ,
+        ':mileage' => isset($data['mileage']) ? (int)$data['mileage'] : 0,
         ':registration_interval_days' => ($data['registration_interval_days'] === '' ? null : $data['registration_interval_days']),
         ':cvi_interval_days' => ($data['cvi_interval_days'] === '' ? null : $data['cvi_interval_days']),
         ':mvi_interval_days' => ($data['mvi_interval_days'] === '' ? null : $data['mvi_interval_days']),
+        ':status' => $data['status'] ?? 'available',
         ':created_at' => date('Y-m-d H:i:s'),
         ':updated_at' => date('Y-m-d H:i:s')
     ]);

@@ -16,6 +16,16 @@ include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/header.php');
 
   <form id="createUnitForm">
     <div class="row">
+    <div class="col-md-4 mb-3">
+    <label for="status">Status</label>
+      <select name="status" class="form-control">
+        <option value="available">Available</option>
+        <option value="reserved">Reserved</option>
+        <option value="on_lease">On Lease</option>
+        <option value="maintenance">Maintenance</option>
+        <option value="inactive">Inactive</option>
+      </select>
+      </div>
 
       <div class="col-md-4 mb-3">
         <label>Template</label>
@@ -75,7 +85,7 @@ include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/header.php');
         <label>Yard Location</label>
         <select name="yard_location" class="form-control">
           <option value="">Select Yard</option>
-          <option value="Mainland Yard">Mainland Yard</option>
+          <option value="Mainland Yard" selected>Mainland Yard</option>
           <option value="Safeco Yard">Safeco Yard</option>
         </select>
       </div>

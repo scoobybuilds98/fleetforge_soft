@@ -38,6 +38,7 @@ try {
         registration_interval_days = :registration_interval_days,
         cvi_interval_days = :cvi_interval_days,
         mvi_interval_days = :mvi_interval_days,
+        status = :status,
         updated_at = NOW()
         WHERE id = :id
     ");
@@ -63,14 +64,16 @@ try {
         ':inspection_notes' => $data['inspection_notes'] ?? null,
         ':notes' => $data['notes'] ?? null,
         ':tags' => isset($data['tags']) ? json_encode($data['tags']) : null,
-        ':mileage' => isset($data['mileage']) ? (int)$data['mileage'] : 0 ,
+        ':mileage' => isset($data['mileage']) ? (int)$data['mileage'] : 0,
         ':registration_interval_days' => ($data['registration_interval_days'] === '' ? null : $data['registration_interval_days']),
         ':cvi_interval_days' => ($data['cvi_interval_days'] === '' ? null : $data['cvi_interval_days']),
         ':mvi_interval_days' => ($data['mvi_interval_days'] === '' ? null : $data['mvi_interval_days']),
+        ':status' => $data['status'] ?? 'available',
         ':id' => $data['id']
     ]);
 
     echo json_encode(['success' => true]);
+
 } catch (PDOException $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
 }

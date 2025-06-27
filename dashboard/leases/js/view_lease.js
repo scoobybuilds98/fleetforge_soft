@@ -64,3 +64,39 @@ function statusColor(status) {
         default: return "light";
     }
 }
+
+function openDeleteLeaseModal() {
+    document.getElementById("deleteConfirmationInput").value = "";
+    document.getElementById("deleteError").classList.add("d-none");
+    const modal = new bootstrap.Modal(document.getElementById("deleteLeaseModal"));
+    modal.show();
+}
+
+function confirmLeaseDeletion() {
+    const confirmation = document.getElementById("deleteConfirmationInput").value.trim();
+    const leaseId = new URLSearchParams(window.location.search).get("id");
+
+    if (confirmation !== "DELETE") {
+        document.getElementById("deleteError").classList.remove("d-none");
+        return;
+    }
+
+    fetch("/fleetforge/api/leases/delete_lease_api.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lease_id: leaseId, confirmation: "DELETE" })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Lease deleted successfully.");
+            window.location.href = "/fleetforge/dashboard/leases/leases.php";
+        } else {
+            alert("Error: " + data.message);
+        }
+    })
+    .catch(err => {
+        console.error("Deletion error:", err);
+        alert("Server error while deleting lease.");
+    });
+}

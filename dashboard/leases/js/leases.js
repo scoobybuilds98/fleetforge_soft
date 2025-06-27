@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
     loadOpenLeases();
     loadClosedLeases();
+     loadDeletedLeases(); // NEW
 });
 
 function loadOpenLeases() {
@@ -24,59 +25,71 @@ function loadClosedLeases() {
         .catch(err => console.error("Error loading closed leases:", err));
 }
 
+function loadDeletedLeases() {
+    fetch('/fleetforge/api/leases/get_deleted_leases_api.php')
+        .then(res => res.json())
+        .then(json => {
+            console.log("Deleted leases:", json);
+            if (json.success) populateLeaseTable(json.data, "deletedLeasesTable");
+        })
+        .catch(err => console.error("Error loading deleted leases:", err));
+}
+
+
+
+
 
 function populateLeaseTable(leases, tableId) {
   const tbody = document.querySelector(`#${tableId} tbody`);
   tbody.innerHTML = "";
 
   if (!leases || leases.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="12" class="text-muted text-center">No leases found.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="text-muted text-center">No leases found.</td></tr>`;
     return;
   }
 
   leases.forEach(lease => {
-    console.log("Lease row:", lease);
-
     const row = document.createElement("tr");
+
+    // Set up action buttons based on lease status
+    let actionButtons = '';
+
+    if (lease.status === "active" || lease.status === "pending") {
+      actionButtons = `
+        <button class="btn btn-delete" onclick="changeLeaseStatus(${lease.id}, 'completed')">Close</button>
+      `;
+    } else if (lease.status === "completed" || lease.status === "cancelled") {
+      actionButtons = `
+        <button class="btn btn-view" onclick="changeLeaseStatus(${lease.id}, 'active')">Re-activate</button>
+      `;
+    }
+
     row.innerHTML = `
-      <td>${lease.id}</td>
-<td>
-  ${(lease.customer_contact_name ?? 'Unknown')} – (${lease.customer_company_name ?? 'N/A'})
-</td>
-
-
-
-      <td>${lease.equipment_unit || '-'}</td>
+      <td>${lease.contract_number || lease.id}</td>
+      <td>${lease.customer_contact_name ?? 'Unknown'} – (${lease.customer_company_name ?? 'N/A'})</td>
+      <td>${lease.unit_number ?? '—'} – ${lease.template_name ?? '—'}</td>
       <td>${lease.start_date}</td>
-      <td>${lease.end_date || '—'}</td>
       <td><span class="badge bg-${statusColor(lease.status)}">${lease.status}</span></td>
-      <td>$${Number(lease.final_total_charge || 0).toFixed(2)}</td>
       <td>
         <div class="btn-group">
           <a href="pages/view_lease.php?id=${lease.id}" class="btn btn-view">View</a>
-          <a href="pages/edit_lease.php?id=${lease.id}" class="btn btn-edit">Edit</a>
-          ${
-            lease.status === "active" || lease.status === "pending"
-              ? `<button class="btn btn-delete" onclick="changeLeaseStatus(${lease.id}, 'completed')">Close</button>`
-              : `<button class="btn btn-view" onclick="changeLeaseStatus(${lease.id}, 'active')">Re-activate</button>`
-          }
+          ${lease.status !== 'deleted' ? `<a href="pages/edit_lease.php?id=${lease.id}" class="btn btn-edit">Edit</a>` : ''}
+          ${lease.status !== 'deleted' ? actionButtons : ''}
         </div>
       </td>
     `;
+
     tbody.appendChild(row);
   });
 
-  // Init Flatpickr after DOM is rendered
-document.querySelectorAll(`#${tableId} .filter-row input.date-filter`).forEach(input => {
-  flatpickr(input, {
-    dateFormat: "Y-m-d",
-    allowInput: true
+  // Reinit filters and sorting
+  document.querySelectorAll(`#${tableId} .filter-row input.date-filter`).forEach(input => {
+    flatpickr(input, { dateFormat: "Y-m-d", allowInput: true });
   });
-});
 
-      initStandardDataTable(`#${tableId}`, 3, 'desc');
-
+  initStandardDataTable(`#${tableId}`, 3, 'desc'); // Sort by start_date
 }
+
 
 
 function statusColor(status) {

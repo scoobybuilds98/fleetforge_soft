@@ -42,62 +42,87 @@ $inspectionIn = uploadFile('inspection_in_file');
 $inspectionOut = uploadFile('inspection_out_file');
 
 try {
+
+    // Fetch snapshot values
+$customer = $pdo->prepare("SELECT contact_name, company_name FROM customers WHERE id = ?");
+$customer->execute([$_POST['customer_id']]);
+$cust = $customer->fetch(PDO::FETCH_ASSOC);
+
+$unit = $pdo->prepare("
+  SELECT eu.unit_number, et.name AS template_name
+  FROM equipment_units eu
+  LEFT JOIN equipment_templates et ON eu.template_id = et.id
+  WHERE eu.id = ?
+");
+$unit->execute([$_POST['equipment_unit_id']]);
+$eq = $unit->fetch(PDO::FETCH_ASSOC);
+
+
     $stmt = $pdo->prepare("
-        INSERT INTO leases (
-            contract_number,
-            customer_id,
-            equipment_unit_id,
-            start_date,
-            end_date,
-            status,
-            daily_rate,
-            weekly_rate,
-            monthly_rate,
-            rate_notes,
-            estimated_mileage,
-            estimated_mileage_rate,
-            estimated_mileage_charge,
-            early_return_credit,
-            late_return_penalty,
-            manual_adjustments,
-            insurance_opt_in,
-            insurance_cost,
-            warranty_opt_in,
-            warranty_cost,
-            notes,
-            contract_file,
-            inspection_in_file,
-            inspection_out_file,
-            created_by,
-            updated_by
-        ) VALUES (
-            :contract_number,
-            :customer_id,
-            :equipment_unit_id,
-            :start_date,
-            :end_date,
-            'pending',
-            :daily_rate,
-            :weekly_rate,
-            :monthly_rate,
-            :rate_notes,
-            :estimated_mileage,
-            :estimated_mileage_rate,
-            :estimated_mileage_charge,
-            :early_return_credit,
-            :late_return_penalty,
-            :manual_adjustments,
-            :insurance_opt_in,
-            :insurance_cost,
-            :warranty_opt_in,
-            :warranty_cost,
-            :notes,
-            :contract_file,
-            :inspection_in_file,
-            :inspection_out_file,
-            :created_by,
-            :updated_by
-        )
+INSERT INTO leases (
+  contract_number,
+  customer_id,
+  equipment_unit_id,
+  start_date,
+  end_date,
+  status,
+  daily_rate,
+  weekly_rate,
+  monthly_rate,
+  rate_notes,
+  estimated_mileage,
+  estimated_mileage_rate,
+  estimated_mileage_charge,
+  early_return_credit,
+  late_return_penalty,
+  manual_adjustments,
+  insurance_opt_in,
+  insurance_cost,
+  warranty_opt_in,
+  warranty_cost,
+  notes,
+  contract_file,
+  inspection_in_file,
+  inspection_out_file,
+  created_by,
+  updated_by,
+  customer_name_snapshot,
+  company_name_snapshot,
+  unit_number_snapshot,
+  template_name_snapshot
+)
+VALUES (
+  :contract_number,
+  :customer_id,
+  :equipment_unit_id,
+  :start_date,
+  :end_date,
+  'pending',
+  :daily_rate,
+  :weekly_rate,
+  :monthly_rate,
+  :rate_notes,
+  :estimated_mileage,
+  :estimated_mileage_rate,
+  :estimated_mileage_charge,
+  :early_return_credit,
+  :late_return_penalty,
+  :manual_adjustments,
+  :insurance_opt_in,
+  :insurance_cost,
+  :warranty_opt_in,
+  :warranty_cost,
+  :notes,
+  :contract_file,
+  :inspection_in_file,
+  :inspection_out_file,
+  :created_by,
+  :updated_by,
+  :customer_name_snapshot,
+  :company_name_snapshot,
+  :unit_number_snapshot,
+  :template_name_snapshot
+)
     ");
 
     $stmt->execute([
@@ -125,7 +150,11 @@ try {
         ':inspection_in_file' => $inspectionIn,
         ':inspection_out_file' => $inspectionOut,
         ':created_by' => 'admin',
-        ':updated_by' => 'admin'
+        ':updated_by' => 'admin',
+        ':customer_name_snapshot' => $cust['contact_name'] ?? '',
+        ':company_name_snapshot' => $cust['company_name'] ?? '',
+        ':unit_number_snapshot' => $eq['unit_number'] ?? '',
+        ':template_name_snapshot' => $eq['template_name'] ?? ''
     ]);
     // Set equipment status to 'on_lease'
 $equipmentId = $_POST['equipment_unit_id'];
