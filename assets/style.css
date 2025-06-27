@@ -1,0 +1,357 @@
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+.customer-form .form-group {
+  margin-bottom: 1rem;
+}
+.customer-form label {
+  font-weight: 500;
+}
+
+body, html {
+    height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f7fb;
+    color: #333;
+}
+
+/* WRAPPER */
+#wrapper {
+    display: flex;
+    min-height: 100vh;
+    background-color: #f4f7fb;
+}
+
+/* SIDEBAR */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 240px;
+    height: 100vh;
+    background: linear-gradient(180deg, #112233, #081827);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.sidebar-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+
+.sidebar-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.3);
+    border-radius: 3px;
+}
+
+
+
+.sidebar .nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateX(4px);
+}
+
+.sidebar .nav-link.active {
+    background-color: #1e5fa9;
+    font-weight: 700;
+    box-shadow: inset 2px 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* PAGE CONTENT */
+#page-content-wrapper {
+    flex-grow: 1;
+    margin-left: 240px;
+    padding: 30px;
+    background-color: #f4f7fb;
+    overflow-x: hidden;
+}
+
+/* TOPBAR */
+.topbar {
+    background: #ffffff;
+    padding: 15px 24px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    position: sticky;
+    top: 0;
+    z-index: 999;
+}
+
+/* FOOTER */
+footer {
+    padding: 10px 24px;
+    background-color: #ffffff;
+    border-top: 1px solid #ddd;
+    text-align: center;
+    font-size: 14px;
+    margin-top: 40px;
+}
+
+/* CONTAINERS */
+.container-fluid {
+    padding: 20px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1);
+    margin-bottom: 20px;
+}
+
+/* HEADINGS */
+h1, h2, h3, h4, h5 {
+    color: #0d3b66;
+}
+
+/* BUTTONS */
+button, .btn {
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    background-color: #145da0;
+    color: #e4e4e4;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+button:hover, .btn:hover {
+    background-color: #1c2731;
+}
+
+/* FORMS */
+input[type="text"],
+input[type="email"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    margin-bottom: 16px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #f9f9f9;
+}
+
+input:focus, textarea:focus, select:focus {
+    outline: none;
+    border-color: #0d3b66;
+    background-color: #fff;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+    #page-content-wrapper {
+        margin-left: 0;
+    }
+}
+
+
+.card {
+  border-radius: 10px;
+}
+
+.card-body {
+  padding: 1.5rem;
+}
+
+#templateTableContainer table,
+#unitTableContainer table {
+  font-size: 0.9rem;
+}
+
+
+/* =====================
+   GENERAL TABLE STYLES
+===================== */
+.table {
+  font-size: 15px;
+  border-collapse: collapse;
+  width: 100%;
+  color: #212529;
+}
+
+/* Elegant header style */
+.table thead th {
+  background: #082542; 
+  color: #e4e4e4;
+  font-weight: 600;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.75rem;
+  border-bottom: 2px solid #d0d7de;
+  white-space: nowrap;
+}
+
+/* Data cell style */
+.table td {
+  padding: 0.6rem 0.75rem;
+  vertical-align: middle;
+  border-top: 1px solid #dee2e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+/* Zebra rows */
+.table tbody tr:nth-child(even) {
+  background-color: white;
+}
+
+/* Hover effect */
+.table tbody tr:hover {
+  background-color: #f1f5ff;
+}
+
+/* Prevent header/row misalignment */
+.table-responsive {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* =====================
+   ACTION BUTTON GROUP
+===================== */
+.table .btn-group {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 0.25rem;
+  justify-content: flex-start;
+}
+
+.table .btn {
+  padding: 6px 12px;
+  font-size: 14px;
+  border-radius: 4px;
+  white-space: nowrap;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+/* Prevent wrap overflow on links/buttons */
+.table td a,
+.table td button {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==== PROFESSIONAL ACTION COLORS ==== */
+.btn-view {
+  background-color: #255728;  /* dark green */
+  color: white;
+  border: none;
+}
+
+.btn-edit {
+  background-color: #10263f;  /* dark blue */
+  color: white;
+  border: none;
+}
+
+.btn-delete {
+  background-color: #c62828;  /* dark red */
+  color: white;
+  border: none;
+}
+
+/* Hover effect */
+.btn:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+/* =====================
+   SCROLLABLE CONTAINER
+===================== */
+.table-wrapper {
+  max-height: 500px;
+  overflow-y: auto;
+  overflow-x: hidden;     /* 💥 Fixes horizontal scroll */
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  padding: 0;
+  margin: 0;
+}
+
+
+.table td, .table th {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 160px;
+}
+
+/* ===== FILTER ROW CLEAN STYLING ===== */
+table thead .filter-row th {
+   height: 36px;
+  background-color: #f3f6f9;  /* light neutral background */
+  padding: 4px 6px;
+  border-bottom: 1px solid #dee2e6;
+}
+
+table thead .filter-row input,
+table thead .filter-row select {
+  width: 100%;
+  padding: 4px 6px;
+  font-size: 13px;
+  border: 1px solid #ced4da;
+  border-radius: 4px;
+  background-color: #fff;
+  color: #212529;
+  transition: border 0.2s ease;
+}
+
+table thead .filter-row input:focus,
+table thead .filter-row select:focus {
+  border-color: #0d6efd;
+  outline: none;
+  box-shadow: 0 0 0 0.1rem rgba(13, 110, 253, 0.25);
+}
+
+/* Placeholder tweaks */
+table thead .filter-row input::placeholder {
+  font-style: italic;
+  color: #999;
+}
+
+/* Compact filter row styling */
+table tfoot .filter-row th {
+  padding: 2px 4px;
+    line-height: 1;
+  background-color: #f8f9fc;
+  border-top: 1px solid #dee2e6;
+}
+
+table tfoot .filter-row input,
+table tfoot .filter-row select {
+  padding: 3px 6px;
+  font-size: 13px;
+  height: 30px;
+  line-height: 1.2;
+}

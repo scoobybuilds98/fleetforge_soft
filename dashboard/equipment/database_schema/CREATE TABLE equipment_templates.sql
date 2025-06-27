@@ -1,0 +1,21 @@
+CREATE TABLE equipment_templates (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    category VARCHAR(100),
+    brand VARCHAR(100),
+    model VARCHAR(100),
+    default_length_ft DECIMAL(5,2),
+    default_height_ft DECIMAL(5,2),
+    default_wheel_size VARCHAR(50),
+    default_tire_size VARCHAR(50),
+    default_axle_count INT,
+    default_ownership_type ENUM('owned', 'leased', 'brokered'),
+    default_yard_location VARCHAR(100),
+    default_notes TEXT,
+    default_mvi_interval_days INT,
+    default_cvi_interval_days INT,
+    default_registration_interval_days INT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);

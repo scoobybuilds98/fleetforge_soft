@@ -1,0 +1,86 @@
+document.addEventListener('DOMContentLoaded', () => {
+  loadCustomers();
+});
+
+function loadCustomers() {
+  fetch("/fleetforge/api/customers/get_all_customers.php")
+    .then((response) => response.json())
+    .then((data) => {
+      if (data.success && Array.isArray(data.customers)) {
+        renderCustomersTable(data.customers);
+      } else {
+        const tbody = document.querySelector("#customersTable tbody");
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted">No customers found.</td></tr>`;
+      }
+    })
+    .catch((error) => {
+      console.error("Error loading customers:", error);
+      const tbody = document.querySelector("#customersTable tbody");
+      tbody.innerHTML = `<tr><td colspan="6" class="text-center text-danger">Error loading customer data.</td></tr>`;
+    });
+}
+
+function renderCustomersTable(customers) {
+  const tbody = document.querySelector("#customersTable tbody");
+  tbody.innerHTML = "";
+
+  customers.forEach((cust) => {
+    const row = document.createElement("tr");
+    row.setAttribute("data-id", cust.id);
+    row.innerHTML = `
+      <td>${cust.contact_name}</td>
+      <td>${cust.company_name}</td>
+      <td>${cust.email}</td>
+      <td>${cust.phone}</td>
+     <td><span class="badge bg-${statusColor(cust.status)}">${cust.status}</span></td>
+      <td>
+        <div class="btn-group">
+          <a href="/fleetforge/dashboard/customers/pages/view_customer.php?id=${cust.id}" class="btn btn-view">View</a>
+          <a href="/fleetforge/dashboard/customers/pages/edit_customer.php?id=${cust.id}" class="btn btn-edit">Edit</a>
+          <button class="btn btn-delete" onclick="deleteCustomer(${cust.id})">Delete</button>
+        </div>
+      </td>
+    `;
+    tbody.appendChild(row);
+  });
+
+  // Initialize DataTable with sorting, filters, date formatting
+  initStandardDataTable('#customersTable', 0); // Sort by name by default
+}
+
+function statusColor(status) {
+  switch (status.toLowerCase()) {
+    case "active": return "success";     // green
+    case "inactive": return "secondary"; // gray
+    case "pending": return "warning";    // yellow
+    case "suspended": return "danger";   // red
+    default: return "light";             // neutral
+  }
+}
+
+
+
+
+
+function deleteCustomer(id) {
+  if (!confirm("Are you sure you want to delete this customer?")) return;
+
+  fetch('/fleetforge/api/customers/delete.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id })
+  })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        alert("Customer deleted.");
+        loadCustomers();
+      } else {
+        alert("Delete failed: " + data.error);
+      }
+    })
+    .catch(err => {
+      console.error("Delete error:", err);
+      alert("An error occurred.");
+    });
+}
