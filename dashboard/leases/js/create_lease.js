@@ -2,11 +2,60 @@ document.addEventListener("DOMContentLoaded", function () {
     loadCustomers();
     loadAvailableEquipment();
 
-    document.getElementById("createLeaseForm").addEventListener("submit", function (e) {
+    const form = document.getElementById("createLeaseForm");
+
+    form.addEventListener("submit", function (e) {
         e.preventDefault();
+     
+        const customerField = form.querySelector('[name="customer_id"]');
+        const equipmentField = form.querySelector('[name="equipment_unit_id"]');
+        const contractNumber = form.querySelector('[name="contract_number"]');
+        const startDate = form.querySelector('[name="start_date"]');
+        const dailyRate = form.querySelector('[name="daily_rate"]');
+        const estimatedMileage = form.querySelector('[name="estimated_mileage"]');
+
+        let hasError = false;
+
+        if (!customerField.value) {
+            showError(customerField, "Please select a customer.");
+            hasError = true;
+        }
+
+        if (!equipmentField.value) {
+            showError(equipmentField, "Please select an equipment unit.");
+            hasError = true;
+        }
+
+        if (isEmpty(contractNumber.value)) {
+            showError(contractNumber, "Contract number is required.");
+            hasError = true;
+        } else if (!isValidAlphaNum(contractNumber.value)) {
+            showError(contractNumber, "Contract number must be alphanumeric (not just numbers).");
+            hasError = true;
+        }
+
+        if (!startDate.value) {
+            showError(startDate, "Start date is required.");
+            hasError = true;
+        }
+
+        if (dailyRate.value && isNaN(dailyRate.value)) {
+            showError(dailyRate, "Daily rate must be a number.");
+            hasError = true;
+        }
+
+        if (estimatedMileage.value && isNaN(estimatedMileage.value)) {
+            showError(estimatedMileage, "Estimated mileage must be a number.");
+            hasError = true;
+        }
+
+        if (hasError) return;
+
+        // All good, submit form
         submitLeaseForm();
     });
 });
+
 
 function loadCustomers() {
     fetch("/fleetforge/api/customers/get_all_customers.php")

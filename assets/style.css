@@ -156,6 +156,7 @@ body, html {
 
 /* TOPBAR */
 .topbar {
+  padding: 0 24px;
     background: #ffffff;
     padding: 15px 24px;
     border-bottom: 1px solid #e0e0e0;
@@ -166,6 +167,11 @@ body, html {
     position: sticky;
     top: 0;
     z-index: 999;
+}
+.topbar img.logo {
+  height: 70px;
+  max-height: 72px;
+  object-fit: contain;
 }
 
 /* FOOTER */
@@ -281,16 +287,6 @@ input:focus, textarea:focus, select:focus {
 }
 
 /* Data cell style */
-.table td {
-  padding: 0.6rem 0.75rem;
-  vertical-align: middle;
-  border-top: 1px solid #dee2e6;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 180px;
-}
-
 /* Zebra rows */
 .table tbody tr:nth-child(even) {
   background-color: white;
@@ -359,25 +355,65 @@ input:focus, textarea:focus, select:focus {
   transform: translateY(-1px);
 }
 
+
+/* Reservations table fix for content cutoff */
+.table-wrapper {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.table {
+  table-layout: auto !important;
+  width: 100% !important;
+}
+
+.table th, .table td {
+  white-space: normal !important;
+  word-break: break-word;
+  vertical-align: top;
+  max-width: 300px;
+  padding: 8px 10px;
+}
+
+/* Action buttons flexibility */
+.table td .btn-group {
+  flex-wrap: wrap;
+  gap: 5px;
+  display: flex;
+}
+
+/* Keep headers readable even when content is long */
+.table thead th {
+  white-space: nowrap;
+}
+
+
+
+
+
+
 /* =====================
    SCROLLABLE CONTAINER
 ===================== */
 .table-wrapper {
   max-height: 500px;
   overflow-y: auto;
-  overflow-x: hidden;     /* 💥 Fixes horizontal scroll */
+  overflow-x: auto;     /* 💥 Fixes horizontal scroll */
   border: 1px solid #dee2e6;
   border-radius: 6px;
   padding: 0;
   margin: 0;
 }
 
-
+.table td .btn-group {
+  flex-wrap: wrap;
+  gap: 4px;
+}
 .table td, .table th {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 160px;
+  white-space: normal !important;
+  word-break: break-word;
+  max-width: 250px;
+  vertical-align: top;
 }
 
 /* ===== FILTER ROW CLEAN STYLING ===== */
@@ -427,4 +463,165 @@ table tfoot .filter-row select {
   font-size: 13px;
   height: 30px;
   line-height: 1.2;
+}
+
+/* ACTION ICONS COLUMN - FIXED WIDTH AND CENTERING */
+td .action-icons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: center;
+}
+
+/* ICON BUTTON STYLING */
+.icon-btn {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 6px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+/* ICON IMAGE SIZE */
+.icon-btn img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+/* HOVER EFFECT */
+.icon-btn:hover {
+  background-color: rgba(0, 0, 0, 0.08);
+  transform: scale(1.1);
+}
+
+
+
+
+.card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333;
+}
+
+.card-body {
+  font-size: 0.95rem;
+}
+
+.view-section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  border-bottom: 2px solid #ddd;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+}
+
+@media print {
+  .btn, .topbar, .sidebar, .footer {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}
+
+
+/* Section container */
+.view-section {
+  border: 1px solid #dee2e6;
+  border-radius: 8px;
+  padding: 30px;
+  margin-bottom: 24px;
+  background-color: #fdfdfd;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* Section title */
+.view-section h5 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 4px;
+}
+
+/* Uniform row styling inside each section */
+.view-section .row > div {
+  margin-bottom: 12px;
+}
+
+/* Highlighted tags and status */
+.badge {
+  font-size: 0.75rem;
+  padding: 0.4em 0.6em;
+  font-weight: 500;
+}
+
+
+.badge.bg-completed { background-color: #6c757d !important; }
+.badge.bg-on_lease { background-color: #0d6efd !important; }
+.badge.bg-reserved { background-color: #ffc107 !important; color: #000; }
+.badge.bg-maintenance { background-color: #17a2b8 !important; }
+.badge.bg-cancelled { background-color: #dc3545 !important; }
+.badge.bg-pending { background-color: #fd7e14 !important; }
+
+
+
+
+.field-box {
+  background: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-height: 110px; /* Optional: ensures decent height */
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+}
+
+.field-label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #6c757d;
+  margin-bottom: 0.25rem;
+}
+
+.field-value {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #212529;
+}
+
+.col-md-4.d-flex {
+  display: flex;
+}
+.form-note {
+  background-color: #f8f9fa;
+  border-left: 3px solid #dee2e6;
+  font-size: 0.9rem;
+  border-radius: 6px;
+}
+
+
+/* === FINAL FIX: FORCE WRAP FOR TABLE CELLS === */
+.table td, .table th {
+  white-space: normal !important;
+  word-break: break-word !important;
+  overflow-wrap: anywhere !important;
+  max-width: 300px !important;
+  vertical-align: top;
+  padding: 0.6rem 0.75rem;
+  vertical-align: middle;
+  border-top: 1px solid #dee2e6;
 }

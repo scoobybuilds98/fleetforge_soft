@@ -18,13 +18,23 @@ include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/header.php');
     <input type="hidden" name="id" id="unit_id">
 <label for="status">Status</label>
 
-  <select name="status" id="status" class="form-control">
-    <option value="available">Available</option>
-    <option value="reserved">Reserved</option>
-    <option value="on_lease">On Lease</option>
-    <option value="maintenance">Maintenance</option>
-    <option value="inactive">Inactive</option>
-  </select>
+<select name="status" id="status" class="form-control">
+  <option value="" disabled>Select current status</option>
+  <option value="available">Available</option>
+  <option value="reserved">Reserved</option>
+  <option value="on_lease">On Lease</option>
+  <option value="maintenance">Maintenance</option>
+  <option value="inactive">Inactive</option>
+</select>
+<div class="mb-2">
+  <button type="button" class="btn btn-sm btn-outline-warning" onclick="enableStatusOverride()">Unlock Status Manually</button>
+  <small class="text-muted d-block">Use only in emergencies — requires justification.</small>
+</div>
+
+<div class="mb-3 d-none" id="statusReasonBox">
+  <label for="status_override_reason">Reason for Status Change</label>
+  <textarea name="status_override_reason" id="status_override_reason" class="form-control" rows="2" placeholder="Explain why you're changing the unit status manually..." ></textarea>
+</div>
 
     <div class="row">
       <div class="col-md-4 mb-3">

@@ -1,42 +1,73 @@
-<?php
-include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/header.php'); ?>
+<?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/header.php'); ?>
 <link rel="stylesheet" href="/fleetforge/assets/style.css">
 
 <body>
-<div class="d-flex" id="wrapper">
-<?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/sidebar.php'); ?>
-<div id="page-content-wrapper" class="w-100">
-<?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/topbar.php'); ?>
+  <div class="d-flex" id="wrapper">
+    <?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/sidebar.php'); ?>
 
-<div class="container-fluid p-4">
-  <ol class="breadcrumb mb-4">
-    <li class="breadcrumb-item active"><h1>View Equipment Unit</h1></li>
-  </ol>
+    <div id="page-content-wrapper" class="w-100">
+      <?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/topbar.php'); ?>
 
-<a href="view_leases.php" class="btn btn-outline-primary mb-4" id="leaseHistoryBtn">
-  View Lease History
-</a>
-
-
-  <div id="unitDetails" class="table-responsive">
-<?php if (!empty($unit['cvi_document'])): ?>
-  <p><strong>CVI Document:</strong>
-    <a href="<?= $unit['cvi_document'] ?>" target="_blank">View PDF</a>
-  </p>
-<?php endif; ?>
-
-
-<?php if (!empty($unit['registration_document'])): ?>
-  <p><strong>Registration Document:</strong> <a href="<?= $unit['registration_document'] ?>" target="_blank">View PDF</a></p>
-<?php endif; ?>
-
+      <div class="container-fluid p-4">
+        <h3 class="mb-4">View Equipment Unit</h3>
+<!-- Lease History -->
+<div class="card mt-4 shadow-sm">
+  <div class="card-header bg-light">
+    <strong>Lease History</strong>
+  </div>
+  <div class="table-wrapper">
+    <table class="table table-bordered table-striped">
+      <thead class="table-light">
+        <tr>
+          <th>Contract #</th>
+          <th>Customer</th>
+          <th>Dates</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="leaseHistoryBody">
+        <tr><td colspan="4" class="text-muted text-center">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
 </div>
+
+
+
+<!-- Unit Details Table -->
+<div class="d-flex justify-content-center">
+  <div id="unitDetails" class="w-100"></div>
 </div>
 
-<script src="../../js/view_unit.js"></script>
 
-<?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/footer.php'); ?>
+        <!-- Status History -->
+        <div class="view-section">
+          <h5>Status Change History</h5>
+          <div class="table-wrapper">
+            <table class="table table-bordered table-striped" id="statusChangeTable">
+              <thead class="table-light">
+                <tr>
+                  <th>Old Status</th>
+                  <th>New Status</th>
+                  <th>Changed By</th>
+                  <th>Reason</th>
+                  <th>Lease</th>
+                  <th>Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="statusChangeBody">
+                <tr><td colspan="6" class="text-muted text-center">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
 
-</div>
-</div>
+      </div>
+
+      <script src="../../js/view_unit.js"></script>
+      <?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/footer.php'); ?>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,4 +1,5 @@
 const customerId = new URLSearchParams(window.location.search).get("id");
+loadRateHistory(customerId);
 
 async function loadCustomer() {
   if (!customerId) return;
@@ -10,63 +11,106 @@ async function loadCustomer() {
     document.getElementById("customerInfo").innerHTML = "<p class='text-danger'>Customer not found.</p>";
     return;
   }
+const label = document.getElementById("customerLabel");
+if (label) {
+  label.textContent = `— ${customer.contact_name || 'N/A'} (${customer.company_name || 'No Company'})`;
+}
 
 let html = `
-  <h4 class="mb-3">${customer.contact_name || '-'} <small class="text-muted">(${customer.company_name || '-'})</small></h4>
+  <!-- Header Block -->
 
-  <div class="row mb-3">
-    <div class="col-md-6"><strong>Email:</strong> ${customer.email || '-'}</div>
-    <div class="col-md-6"><strong>Status:</strong> ${customer.status}</div>
-  </div>
+  <div class="row gy-4">
+    <!-- Contact Info -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light"><strong>Contact Info</strong></div>
+        <div class="card-body">
+          <p><strong>Email:</strong> ${customer.email || '-'}</p>
+          <p><strong>Phone:</strong> ${customer.phone || '-'}</p>
+          <p><strong>Alt Phone:</strong> ${customer.alt_phone || '-'}</p>
+          <p><strong>Status:</strong> ${customer.status}</p>
+        </div>
+      </div>
+    </div>
 
-  <div class="row mb-3">
-    <div class="col-md-6"><strong>Phone:</strong> ${customer.phone || '-'}</div>
-    <div class="col-md-6"><strong>Alt Phone:</strong> ${customer.alt_phone || '-'}</div>
-  </div>
+    <!-- Address -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light"><strong>Address</strong></div>
+        <div class="card-body">
+          <strong>Address:</strong><p>${customer.address || '-'}<br>
+          ${customer.city || ''}, ${customer.state || ''} ${customer.postal_code || ''}<br>
+          ${customer.country || ''}</p>
+          <p><strong>Website:</strong> ${customer.website || '-'}</p>
+        </div>
+      </div>
+    </div>
 
-  <hr>
+    <!-- Compliance Numbers -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light"><strong>Regulatory Numbers</strong></div>
+        <div class="card-body">
+          <p><strong>Tax ID:</strong> ${customer.tax_id || '-'}</p>
+          <p><strong>DOT:</strong> ${customer.dot_number || '-'}</p>
+          <p><strong>MC:</strong> ${customer.mc_number || '-'}</p>
+        </div>
+      </div>
+    </div>
 
-  <div class="mb-3">
-    <strong>Address:</strong><br>
-    ${customer.address || '-'}, ${customer.city || ''}, ${customer.state || ''}, ${customer.postal_code || ''}, ${customer.country || ''}
-  </div>
+    <!-- Billing Info -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light"><strong>Billing Info</strong></div>
+        <div class="card-body">
+          <p><strong>Billing Contact:</strong> ${customer.billing_contact_name || '-'}</p>
+          <p><strong>Billing Email:</strong> ${customer.billing_email || '-'}</p>
+          <p><strong>Billing Phone:</strong> ${customer.billing_phone || '-'}</p>
+          <p><strong>Billing Address:</strong><br>${customer.billing_address || '-'}</p>
+        </div>
+      </div>
+    </div>
 
-  <div class="mb-3"><strong>Website:</strong> ${customer.website || '-'}</div>
+    <!-- Finance Info -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light"><strong>Financial</strong></div>
+        <div class="card-body">
+          <p><strong>Credit Limit:</strong> ${customer.credit_limit || '-'}</p>
+          <p><strong>Payment Terms:</strong> ${customer.payment_terms || '-'}</p>
+        </div>
+      </div>
+    </div>
 
-  <div class="mb-3">
-    <strong>Tax ID:</strong> ${customer.tax_id || '-'}<br>
-    <strong>DOT:</strong> ${customer.dot_number || '-'}<br>
-    <strong>MC:</strong> ${customer.mc_number || '-'}
-  </div>
+    <!-- Notes -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light"><strong>Notes</strong></div>
+        <div class="card-body">
+          <p>${customer.notes || '-'}</p>
+        </div>
+      </div>
+    </div>
 
-  <hr>
-
-  <div class="row mb-3">
-    <div class="col-md-6"><strong>Billing Contact:</strong> ${customer.billing_contact_name || '-'}</div>
-    <div class="col-md-6"><strong>Billing Email:</strong> ${customer.billing_email || '-'}</div>
-  </div>
-  <div class="mb-3"><strong>Billing Phone:</strong> ${customer.billing_phone || '-'}</div>
-  <div class="mb-3"><strong>Billing Address:</strong><br>${customer.billing_address || '-'}</div>
-
-  <hr>
-
-  <div class="row mb-3">
-    <div class="col-md-6"><strong>Credit Limit:</strong> ${customer.credit_limit || '-'}</div>
-    <div class="col-md-6"><strong>Payment Terms:</strong> ${customer.payment_terms || '-'}</div>
-  </div>
-
-  <div class="mb-3"><strong>Notes:</strong><br>${customer.notes || '-'}</div>
-
-  <div class="text-muted">
-    <small>Created: ${customer.created_at || '-'}</small><br>
-    <small>Updated: ${customer.updated_at || '-'}</small>
-  </div>
+        <!-- Notes -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-light"><strong>Creation</strong></div>
+        <div class="card-body">
+         <small>Created: ${customer.created_at || '-'}</small><br>
+          <small>Updated: ${customer.updated_at || '-'}</small>
+        </div>
+      </div>
+    </div>
+  </div> 
 `;
+
 
   document.getElementById("customerInfo").innerHTML = html;
 }
 
 loadCustomer();
+
 
 
 async function loadCustomerLeases() {
@@ -148,6 +192,74 @@ async function loadCustomLeaseRates() {
   });
 
   initStandardDataTable('#customRatesTable', 0); // Sort by Lease ID or Contract #
+}
+
+function toggleRateHistory() {
+  const section = document.getElementById("rateHistorySection");
+  const button = event.target;
+
+  if (section.classList.contains("d-none")) {
+    section.classList.remove("d-none");
+    button.textContent = "Hide Custom Rate History";
+  } else {
+    section.classList.add("d-none");
+    button.textContent = "Show Custom Rate History";
+  }
+}
+
+
+function safe(val, fallback = '—') {
+  return val ?? fallback;
+}
+
+function loadRateHistory(customerId) {
+  fetch(`/fleetforge/api/customers/get_rate_history.php?customer_id=${customerId}`)
+    .then(res => res.json())
+    .then(data => {
+       console.log("Rate History Response:", data); // <— Add this line
+      const body = document.getElementById("rateHistoryBody");
+      body.innerHTML = '';
+
+      data.forEach(row => {
+        const equipmentDisplay = `${safe(row.unit_number_snapshot || row.unit_number)} - ${safe(row.template_name_snapshot || row.template_name)}`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${safe(row.created_at)}</td>
+          <td>${row.unit_number || ''} - ${row.equipment_type || ''}</td>
+          <td>${safe(row.contract_number)}</td>
+          <td>$${Number(row.daily_rate || 0).toFixed(2)}</td>
+          <td>$${Number(row.weekly_rate || 0).toFixed(2)}</td>
+          <td>$${Number(row.monthly_rate || 0).toFixed(2)}</td>
+          <td>${safe(row.change_type)}</td>
+          <td>${safe(row.change_source)}</td>
+          <td>${safe(row.created_by)}</td>
+          <td>${safe(row.change_notes)}</td>
+        `;
+        body.appendChild(tr);
+      });
+
+      // Re-initialize DataTable
+      if ($.fn.DataTable.isDataTable('#rateHistoryTable')) {
+        $('#rateHistoryTable').DataTable().destroy();
+      }
+
+      $('#rateHistoryTable').DataTable({
+        pageLength: 10,
+        ordering: true,
+        info: false,
+        lengthChange: false,
+        initComplete: function () {
+          this.api().columns().every(function () {
+            const column = this;
+            $('input, select', column.footer()).on('keyup change', function () {
+              const val = $.fn.dataTable.util.escapeRegex($(this).val());
+              column.search(val).draw();
+            });
+          });
+        }
+      });
+    });
 }
 
 

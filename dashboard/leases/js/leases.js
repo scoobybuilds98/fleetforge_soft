@@ -56,11 +56,11 @@ function populateLeaseTable(leases, tableId) {
 
     if (lease.status === "active" || lease.status === "pending") {
       actionButtons = `
-        <button class="btn btn-delete" onclick="changeLeaseStatus(${lease.id}, 'completed')">Close</button>
+        <button  class="icon-btn" onclick="changeLeaseStatus(${lease.id}, 'completed')" title="Close"> <img src="/fleetforge/assets/icons/close.png" alt="Close"></button>
       `;
     } else if (lease.status === "completed" || lease.status === "cancelled") {
       actionButtons = `
-        <button class="btn btn-view" onclick="changeLeaseStatus(${lease.id}, 'active')">Re-activate</button>
+        <button onclick="changeLeaseStatus(${lease.id}, 'active')"  class="icon-btn" title="Restore"><img src="/fleetforge/assets/icons/restore.png" alt="Restore"></button>
       `;
     }
 
@@ -71,9 +71,9 @@ function populateLeaseTable(leases, tableId) {
       <td>${lease.start_date}</td>
       <td><span class="badge bg-${statusColor(lease.status)}">${lease.status}</span></td>
       <td>
-        <div class="btn-group">
-          <a href="pages/view_lease.php?id=${lease.id}" class="btn btn-view">View</a>
-          ${lease.status !== 'deleted' ? `<a href="pages/edit_lease.php?id=${lease.id}" class="btn btn-edit">Edit</a>` : ''}
+        <div class="action-icons">
+          <a href="pages/view_lease.php?id=${lease.id}" class="icon-btn" title="View">  <img src="/fleetforge/assets/icons/view.png" alt="View"></a>
+          ${lease.status !== 'deleted' ? `<a href="pages/edit_lease.php?id=${lease.id}" class="icon-btn" title="Edit"> <img src="/fleetforge/assets/icons/edit.png" alt="Edit"></a>` : ''}
           ${lease.status !== 'deleted' ? actionButtons : ''}
         </div>
       </td>

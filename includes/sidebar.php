@@ -36,20 +36,16 @@
         🧰 Equipment
     </a>
   </li>
+  
+    <li class="nav-item">
+    <a href="/fleetforge/dashboard/reservations/reservations.php" class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'reservations.php' ? 'active' : ''; ?>">
+        📦 Reservations
+    </a>
+  </li>
 
     <li class="nav-item">
     <a href="/fleetforge/dashboard/contracts.php" class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'contracts.php' ? 'active' : ''; ?>">
         📝 Contracts
-    </a>
-  </li>
-
-
-
-
-
-    <li class="nav-item">
-    <a href="/fleetforge/dashboard/reservations.php" class="nav-link <?php echo basename($_SERVER['PHP_SELF']) == 'reservations.php' ? 'active' : ''; ?>">
-        📦 Reservations
     </a>
   </li>
 

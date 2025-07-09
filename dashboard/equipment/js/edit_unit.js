@@ -56,12 +56,36 @@ async function loadUnitData() {
   document.getElementById('inspection_notes').value = u.inspection_notes || '';
   document.getElementById('notes').value = u.notes || '';
 
-  // ✅ Set status dropdown
-  if (u.status) {
-    const statusSelect = document.getElementById('status');
-    if (statusSelect) statusSelect.value = u.status;
+  //  STATUS dropdown preselect + lock logic
+  const statusSelect = document.getElementById('status');
+  if (u.status && statusSelect) {
+    const normalizedStatus = u.status.toLowerCase().trim();
+    let matchFound = false;
+
+    [...statusSelect.options].forEach(opt => {
+      if (opt.value.toLowerCase() === normalizedStatus) {
+        opt.selected = true;
+        matchFound = true;
+      } else {
+        opt.selected = false;
+      }
+    });
+
+    if (!matchFound) {
+      console.warn("⚠️ No matching status found for:", u.status);
+    }
+
+    // Disable status dropdown if unit is leased
+    if (u.has_active_lease) {
+      statusSelect.disabled = true;
+      statusSelect.title = "This unit is currently leased — status is locked.";
+    }
+
+    const placeholder = statusSelect.querySelector('option[value=""]');
+    if (placeholder) placeholder.disabled = true;
   }
 
+  // Tags
   if (u.tags) {
     const tags = JSON.parse(u.tags);
     const tagField = document.getElementById('tags');
@@ -70,6 +94,7 @@ async function loadUnitData() {
     });
   }
 }
+
 
 document.getElementById('editUnitForm').addEventListener('submit', async function (e) {
   e.preventDefault();
@@ -84,6 +109,13 @@ document.getElementById('editUnitForm').addEventListener('submit', async functio
       jsonData[key] = val;
     }
   });
+
+    // If override reason is provided, attach it to the payload
+  const reasonInput = document.getElementById('status_override_reason');
+  if (reasonInput && reasonInput.value.trim() !== '') {
+    jsonData['status_override_reason'] = reasonInput.value.trim();
+  }
+
 
   const updateRes = await fetch('/fleetforge/api/equipment/units/update_unit.php', {
     method: 'POST',
@@ -118,5 +150,21 @@ document.getElementById('editUnitForm').addEventListener('submit', async functio
   alert('Equipment unit updated!');
   window.location.href = '/fleetforge/dashboard/equipment/equipment.php';
 });
+
+function enableStatusOverride() {
+  const statusField = document.getElementById('status');
+  const reasonBox = document.getElementById('statusReasonBox');
+
+  if (statusField && reasonBox) {
+    statusField.disabled = false;
+    reasonBox.classList.remove('d-none');
+  }
+}
+
+
+
+
+
+
 
 loadUnitData();

@@ -41,6 +41,16 @@ try {
         ");
         $stmt->execute([':lease_id' => $data['id']]);
     }
+    elseif ($data['status'] === 'active') {
+    $stmt = $pdo->prepare("
+        UPDATE equipment_units 
+        SET status = 'on_lease' 
+        WHERE id = (
+            SELECT equipment_unit_id FROM leases WHERE id = :lease_id
+        )
+    ");
+    $stmt->execute([':lease_id' => $data['id']]);
+}
 
     echo json_encode([
         "success" => true,

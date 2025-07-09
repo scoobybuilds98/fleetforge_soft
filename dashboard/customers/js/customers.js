@@ -48,10 +48,10 @@ function renderCustomersTable(customers) {
       <td>${cust.phone}</td>
       <td><span class="badge bg-${statusColor(cust.status)}">${cust.status}</span></td>
       <td>
-        <div class="btn-group">
-          <a href="/fleetforge/dashboard/customers/pages/view_customer.php?id=${cust.id}" class="btn btn-view">View</a>
-          <a href="/fleetforge/dashboard/customers/pages/edit_customer.php?id=${cust.id}" class="btn btn-edit">Edit</a>
-          <button class="btn btn-delete" onclick="deleteCustomer(${cust.id})">Delete</button>
+        <div class="action-icons">
+          <a href="/fleetforge/dashboard/customers/pages/view_customer.php?id=${cust.id}" class="icon-btn" title="View"> <img src="/fleetforge/assets/icons/view.png" alt="View"></a>
+          <a href="/fleetforge/dashboard/customers/pages/edit_customer.php?id=${cust.id}" class="icon-btn" title="edit">  <img src="/fleetforge/assets/icons/edit.png" alt="Edit"></a>
+          <button onclick="deleteCustomer(${cust.id})" class="icon-btn" title="Delete">  <img src="/fleetforge/assets/icons/delete.png" alt="Delete"></button>
         </div>
       </td>
     `;

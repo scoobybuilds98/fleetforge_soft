@@ -59,10 +59,10 @@ function loadTemplates() {
               <td>${t.default_wheel_size ?? ''} / ${t.default_tire_size ?? ''}</td>
               <td>${t.default_ownership_type}</td>
               <td>
-                <div class="btn-group">
-                  <a href="pages/templates/view_template.php?id=${t.id}" class="btn btn-view">View</a>
-                  <a href="pages/templates/edit_template.php?id=${t.id}" class="btn btn-edit">Edit</a>
-                  <button class="btn btn-delete" onclick="deleteTemplate(${t.id})">Delete</button>
+                <div class="action-icons">
+                  <a href="pages/templates/view_template.php?id=${t.id}"  class="icon-btn" title="View"><img src="/fleetforge/assets/icons/view.png" alt="View"></a>
+                  <a href="pages/templates/edit_template.php?id=${t.id}"  class="icon-btn" title="Edit"><img src="/fleetforge/assets/icons/edit.png" alt="Edit"></a>
+                  <button onclick="deleteTemplate(${t.id})" class="icon-btn" title="Delete"><img src="/fleetforge/assets/icons/delete.png" alt="Delete"></button>
                 </div>
               </td>
             </tr>
@@ -84,7 +84,6 @@ function loadTemplates() {
 
 
 // Load Equipment Units
-
 
 function loadUnits(includeInactive = false) {
   const url = includeInactive 
@@ -149,10 +148,10 @@ function loadUnits(includeInactive = false) {
               <td>${activeLease}</td>
               <td>${u.mileage ?? 0}</td>
               <td>
-                <div class="btn-group">
-                  <a href="pages/units/view_unit.php?id=${u.id}" class="btn btn-view">View</a>
-                  <a href="pages/units/edit_unit.php?id=${u.id}" class="btn btn-edit">Edit</a>
-                  <button class="btn btn-delete" onclick="deleteUnit(${u.id})">Delete</button>
+                <div class="action-icons">
+                  <a href="pages/units/view_unit.php?id=${u.id}"  class="icon-btn" title="View">   <img src="/fleetforge/assets/icons/view.png" alt="View"></a>
+                  <a href="pages/units/edit_unit.php?id=${u.id}"  class="icon-btn" title="Edit"><img src="/fleetforge/assets/icons/edit.png" alt="Edit"></a>
+                  <button onclick="deleteUnit(${u.id})"  class="icon-btn" title="Delete"><img src="/fleetforge/assets/icons/delete.png" alt="Delete"></button>
                 </div>
               </td>
             </tr>
@@ -164,12 +163,15 @@ function loadUnits(includeInactive = false) {
 
       html += `</tbody></table>`;
       document.getElementById('unitTableContainer').innerHTML = html;
-
+    console.log("Total units received:", json.units?.length ?? 0);
       console.log("Response from get_all_units:", json);
-      console.log("Total units received:", json.units?.length ?? 0);
+  
 
 
-      initStandardDataTable('#equipmentUnitsTable', 0); // sort by Unit #
+      if (json.units.length > 0) {
+  initStandardDataTable('#equipmentUnitsTable', 0);
+}
+
     });
 }
 

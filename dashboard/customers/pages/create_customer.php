@@ -2,7 +2,7 @@
 
 include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/header.php'); ?>
 <link rel="stylesheet" href="/fleetforge/assets/style.css">
-<link rel="stylesheet" href="/fleetforge/assets/customers.css">
+
 
 <?php echo "<!-- MODAL CHECK -->"; ?>
 
@@ -24,10 +24,10 @@ include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/header.php'); ?>
             <form id="addCustomerForm" class="customer-form">
               <div class="form-row">
                 <div class="form-group col-md-4"><label>Company Name *</label><input type="text" name="company_name" class="form-control" required></div>
-                <div class="form-group col-md-4"><label>Contact Name</label><input type="text" name="contact_name" class="form-control"></div>
-                <div class="form-group col-md-4"><label>Email</label><input type="email" name="email" class="form-control"></div>
+                <div class="form-group col-md-4"><label>Contact Name *</label><input type="text" name="contact_name" class="form-control" required></div>
+                <div class="form-group col-md-4"><label>Email *</label><input type="email" name="email" class="form-control" required></div>
 
-                <div class="form-group col-md-4"><label>Phone</label><input type="text" name="phone" class="form-control"></div>
+                <div class="form-group col-md-4"><label>Phone *</label><input type="text" name="phone" class="form-control" required></div>
                 <div class="form-group col-md-4"><label>Alt Phone</label><input type="text" name="alt_phone" class="form-control"></div>
                 <div class="form-group col-md-4"><label>Website</label><input type="text" name="website" class="form-control"></div>
 
@@ -83,6 +83,7 @@ include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/header.php'); ?>
 
   </div>
     </div>
+    <script src="/fleetforge/assets/validation.js"></script>
         <script src="js/customers.js"></script>
         <?php include($_SERVER['DOCUMENT_ROOT'] . '/fleetforge/includes/footer.php'); ?>
     </div>
