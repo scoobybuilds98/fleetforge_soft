@@ -1,0 +1,336 @@
+Lease Calculator — Calendar‑Month Proration White Paper (Authoritative Spec)
+===================================================================================
+
+Purpose
+-------
+This document is the single source of truth for how the lease calculator computes
+time‑costs and builds invoices. It encodes the business rules for daily/weekly/
+monthly pricing, month splitting, pro‑rating, discounts, fees, taxes, and deposit,
+in math and step‑by‑step pseudocode suitable for direct implementation.
+
+-------------------------------------------------------------------------------
+1) Notation & Inputs
+-------------------------------------------------------------------------------
+Rates per unit (non‑negative):
+  D  = Daily rate
+  W  = Weekly rate
+  M  = Monthly rate
+
+Lease:
+  S            = Start date (UTC, date‑only)
+  E            = End date (UTC, date‑only)
+  include_end  = Boolean: if true, E is charged (inclusive end)
+  Q            = Quantity for the unit line (integer, Q >= 1)
+
+Calendar:
+  For each calendar month m that intersects the lease:
+    K_m  = number of lease days that fall inside month m (respecting include_end)
+    MD_m = number of days in month m (28/29/30/31)
+  S_months = total count of distinct calendar months between S and E
+
+Extras, fees & discounts:
+  Satellite per day: R_sat
+  Mileage profile (per‑day):
+    I   = included units per day
+    Es  = estimated units per day (optional)
+    A   = actual units per day (preferred if provided > 0)
+    Rmi = mileage price per unit
+  Per‑line discount (applies to TIME‑COST ONLY):
+    type in {"percent", "fixed"}, value >= 0
+  Order‑level discount (FIRST invoice only): type/value
+  First‑month promo (FIRST invoice only, TIME‑COST ONLY): type/value
+  One‑time fees (FIRST invoice only): list of (amount, taxable?)
+  Deposit (FIRST invoice only): Dep >= 0
+  Taxes per invoice: GST rate g%, PST rate p% with boolean toggles
+
+Tie‑break precedence when numeric costs are equal: Monthly > Weekly > Daily.
+Rounding: Round line items to 2 decimals BEFORE summing to higher totals.
+
+-------------------------------------------------------------------------------
+2) Core Cost Primitives — per month m, per ONE unit
+-------------------------------------------------------------------------------
+Let K = K_m and MD = MD_m.
+
+Daily‑only cost:
+  c_D(K) = D * K
+
+Weekly hybrid (full weeks at W, remainder days charged at W/7):
+  c_W(K) = floor(K/7) * W + (K % 7) * (W/7)
+
+Monthly flat (buy entire calendar month):
+  c_M_flat = M
+
+Monthly per‑day (only for PARTIAL months in MULTI‑MONTH leases):
+  c_M_per(K, MD) = (M / MD) * K
+
+-------------------------------------------------------------------------------
+3) Candidate Sets (EXACT business rules)
+-------------------------------------------------------------------------------
+S_months = number of calendar months spanned by the lease.
+
+A) Single‑month lease (S_months = 1)
+   1) K < 7  (less than a week total):
+        Candidates = { c_D(K),  W,  M }
+        (Compare buying K days vs a full Week vs a full Month; choose cheapest.
+         Tie‑break: Monthly > Weekly > Daily.)
+
+   2) 7 <= K < MD  (more than a week, less than a full calendar month):
+        Candidates = { c_W(K),  c_M_flat }
+        (Remainder days priced at W/7; if that exceeds M, bump to Monthly.)
+
+   3) K = MD  (exact full calendar month):
+        Candidates = { c_M_flat,  c_W(MD),  c_D(MD) }
+        (Prefer Monthly on ties.)
+
+   IMPORTANT: In single‑month partials we DO NOT use monthly‑per‑day (M/MD).
+
+B) Multi‑month lease (S_months >= 2)
+   1) Full month (K = MD):
+        Candidates = { c_M_flat,  c_W(MD),  c_D(MD) }  (prefer Monthly on ties)
+
+   2) Partial month (K < MD):
+        Candidates = { c_M_per(K,MD),  c_W(K),  c_D(K) }
+        (This implements “extra days use monthly per‑day” for start/end months.)
+
+Missing rates: If D=0 or blank -> c_D unavailable; if W=0 -> c_W unavailable; if M=0 ->
+c_M_flat and c_M_per unavailable. Only available candidates participate.
+
+Tie‑break rule (after rounding to cents): Monthly > Weekly > Daily.
+  Monthly includes {monthly_flat, monthly_per_day}
+  Weekly   includes {weekly_hybrid, weekly_full, weekly_flat}
+  Daily    includes {daily, daily_full}
+
+-------------------------------------------------------------------------------
+4) Per‑Unit, Per‑Month Time‑Cost
+-------------------------------------------------------------------------------
+For each unit line and month m:
+  1) Build the candidate set per section 3 (based on K, MD, S_months, D/W/M).
+  2) Evaluate all available candidates to 2 decimals (line level rounding).
+  3) Choose the minimum; break ties with precedence Monthly > Weekly > Daily.
+  4) Multiply by quantity Q:
+       TimeCost_{m,unit} = Q * min(Candidates)
+
+Also record for audit:
+  basis        in {"daily", "weekly_hybrid", "monthly_per_day", "monthly_flat"}
+  per_day_used   = D (if daily)
+                 = W/7 (if weekly_hybrid)
+                 = M/MD (if monthly_per_day OR monthly_flat for traceability)
+
+-------------------------------------------------------------------------------
+5) Per‑Month Extras (per unit)
+-------------------------------------------------------------------------------
+Let K = K_m and Q = quantity.
+
+Satellite (per day):
+  Sat_{m,unit} = K * R_sat * Q
+
+Mileage:
+  Choose per‑day usage:
+    U_chosen = (A > 0 ? A : (Es > 0 ? Es : 0))
+  Excess per day:
+    U_excess = max(0, U_chosen - I)
+  Total excess units:
+    U_total  = K * U_excess
+  Charge:
+    Mi_{m,unit} = U_total * Rmi
+
+-------------------------------------------------------------------------------
+6) Discounts & Allocations (per month m)
+-------------------------------------------------------------------------------
+Process in this order:
+
+1) Per‑line discount (applies to TIME‑COST for that unit line, in THAT month)
+   - Percent r%:   Disc_line = (r/100) * TimeCost_{m,unit}
+                   TimeCost' = TimeCost_{m,unit} - Disc_line
+   - Fixed F:      Disc_line = min(F, TimeCost_{m,unit})
+                   TimeCost' = TimeCost_{m,unit} - Disc_line
+
+2) Sum across all unit lines in month m:
+     TimeCost'_m  = sum(TimeCost'_{m,unit})
+     Extras_m     = sum( Sat_{m,unit} + Mi_{m,unit} )
+
+3) First‑month promo (FIRST month only; TIME‑COST ONLY, after line discounts)
+   - Percent r%:   Promo_m = (r/100) * TimeCost'_m
+   - Fixed F:      Promo_m = min(F, TimeCost'_m)
+   Adjust:         TimeCost''_m = TimeCost'_m - Promo_m
+   Non‑first months: Promo_m = 0; TimeCost''_m = TimeCost'_m
+
+4) Merchandise subtotal BEFORE order discount:
+     Merch_preOD_m = TimeCost''_m + Extras_m
+
+5) Order‑level discount (FIRST month only; applies to Merch_preOD_m)
+   - Percent r%:   OD_m = (r/100) * Merch_preOD_m
+   - Fixed F:      OD_m = min(F, Merch_preOD_m)
+   Adjust:         Merch_postOD_m = Merch_preOD_m - OD_m
+   Non‑first months: OD_m = 0; Merch_postOD_m = Merch_preOD_m
+
+6) Fees:
+   FIRST month only: add one‑time fees, tracking taxable vs non‑tax.
+     FeesTax_m   = sum(amount of taxable fees)
+     FeesNon_m   = sum(amount of non‑taxable fees)
+   Other months: FeesTax_m = FeesNon_m = 0
+
+7) Pre‑tax subtotal per invoice:
+     Subtotal_m = Merch_postOD_m + FeesTax_m + FeesNon_m
+
+8) Taxable base (BC):
+     TaxBase_m = Merch_postOD_m + FeesTax_m
+
+9) Taxes (toggle on/off):
+     GST_m = (GST_on ? g/100 * TaxBase_m : 0)
+     PST_m = (PST_on ? p/100 * TaxBase_m : 0)
+
+10) Grand total per invoice:
+     Grand_m = Subtotal_m + GST_m + PST_m
+
+11) Deposit (FIRST month only):
+     Dep_m = (is_first_month ? Dep : 0)
+     Due_m = Grand_m + Dep_m
+
+All line items and intermediate amounts are rounded to 2 decimals before being
+carried upward into subtotals and totals.
+
+-------------------------------------------------------------------------------
+7) Parent (Quote) Totals
+-------------------------------------------------------------------------------
+Over all months m:
+  Subtotal^Σ = sum(Subtotal_m)
+  GST^Σ      = sum(GST_m)
+  PST^Σ      = sum(PST_m)
+  Grand^Σ    = sum(Grand_m)
+  Deposit^Σ  = sum(Dep_m)       (effectively Dep once)
+  Due^Σ      = sum(Due_m)
+
+Persist both parent totals and the full per‑month invoice breakdowns.
+
+-------------------------------------------------------------------------------
+8) Deterministic Pseudocode
+-------------------------------------------------------------------------------
+month_slices(S, E, include_end) -> ordered list of { yyyymm, K, MD, start, end }
+
+weekly_hybrid_cost(K, W):
+    return floor(K/7)*W + (K % 7)*(W/7)
+
+choose_candidates(K, MD, S_months, D, W, M):
+    C = []  // items: {name, value, family}
+    hasD = (D > 0); hasW = (W > 0); hasM = (M > 0)
+
+    if S_months == 1:      // single‑month lease
+        if K < 7:
+            if hasD: C += {name:"daily",          value:D*K,        family:"daily"}
+            if hasW: C += {name:"weekly_flat",    value:W,          family:"weekly"}
+            if hasM: C += {name:"monthly_flat",   value:M,          family:"monthly"}
+        else if K < MD:
+            if hasW: C += {name:"weekly_hybrid",  value:weekly_hybrid_cost(K,W), family:"weekly"}
+            if hasM: C += {name:"monthly_flat",   value:M,          family:"monthly"}
+        else: // K == MD
+            if hasM: C += {name:"monthly_flat",   value:M,          family:"monthly"}
+            if hasW: C += {name:"weekly_full",    value:weekly_hybrid_cost(MD,W), family:"weekly"}
+            if hasD: C += {name:"daily_full",     value:D*MD,       family:"daily"}
+    else:                   // multi‑month lease
+        if K == MD:
+            if hasM: C += {name:"monthly_flat",   value:M,          family:"monthly"}
+            if hasW: C += {name:"weekly_full",    value:weekly_hybrid_cost(MD,W), family:"weekly"}
+            if hasD: C += {name:"daily_full",     value:D*MD,       family:"daily"}
+        else: // partial month
+            if hasM: C += {name:"monthly_per_day",value:(M/MD)*K,   family:"monthly"}
+            if hasW: C += {name:"weekly_hybrid",  value:weekly_hybrid_cost(K,W), family:"weekly"}
+            if hasD: C += {name:"daily",          value:D*K,        family:"daily"}
+
+    return C
+
+pick_min_with_tiebreak(C):
+    // round to cents first
+    for each c in C: c.value = round2(c.value)
+    minv = min(c.value for c in C)
+    T = [c in C where c.value == minv]
+    // precedence groups
+    order = ["monthly", "weekly", "daily"]
+    for fam in order:
+        if exists t in T with t.family == fam:
+            return t
+    return T[0]  // fallback (should not happen)
+
+price_unit_per_month(S, E, include_end, rates(D,W,M), Q):
+    slices = month_slices(S,E,include_end)
+    S_months = count(slices)
+    results = []
+    for sl in slices:
+        C = choose_candidates(sl.K, sl.MD, S_months, D, W, M)
+        if C is empty:
+            basis = "none"; per_day_used = 0; cost_per_unit = 0
+        else:
+            choice = pick_min_with_tiebreak(C)
+            basis = choice.name
+            if basis in {"daily","daily_full"}:            per_day_used = D
+            else if basis in {"weekly_hybrid","weekly_full","weekly_flat"}: per_day_used = W/7
+            else if basis == "monthly_per_day":            per_day_used = M/sl.MD
+            else if basis == "monthly_flat":               per_day_used = M/sl.MD  // for trace/debug
+            cost_per_unit = choice.value
+        time_cost = round2(Q * cost_per_unit)
+        results += { month: sl.yyyymm, K: sl.K, MD: sl.MD,
+                     basis: basis, per_day_used: per_day_used,
+                     time_cost: time_cost }
+    return results
+
+// After pricing each unit per month, aggregate per month:
+//  - Apply per‑line discounts to each unit's time_cost (that month)
+//  - Sum time_cost' across units -> TimeCost'_m
+//  - Compute satellite & mileage per unit, sum to Extras_m
+//  - First‑month promo on TimeCost'_m (only first month)
+//  - Merch_preOD_m = TimeCost''_m + Extras_m
+//  - First‑month order discount on Merch_preOD_m
+//  - Add one‑time fees (first month), split by taxable vs non‑tax
+//  - Subtotal_m, Taxes, Grand_m, Deposit_m (first month), Due_m
+// Parent totals are the sum across months.
+
+-------------------------------------------------------------------------------
+9) Worked Examples (D=50, W=300, M=650)
+-------------------------------------------------------------------------------
+1) 5 days (single month; K=5 < 7):
+   Candidates = { 5*50=250, 300, 650 } => 250
+
+2) 7 days (single month; K=7):
+   Candidates = { c_W(7)=300, 650 } => 300 (bump to weekly)
+
+3) 9 days (single month; 7 <= K < MD):
+   c_W(9) = 1*300 + 2*(300/7) = 300 + 85.71 = 385.71
+   vs M=650 => 385.71
+
+4) 21 days (single month):
+   c_W(21) = 3*300 = 900 vs M=650 => 650 (bump to monthly)
+
+5) 1 month + 6 days (multi‑month; first month MD=31):
+   Full month: min(M=650, c_W(31), D*31) = 650
+   Partial month (K=6): min( (650/31)*6=125.81, c_W(6)=257.14, D*6=300 ) = 125.81
+   Total = 650 + 125.81 = 775.81
+
+6) Aug 26 → Oct 6 (multi‑month):
+   Aug K=6, MD=31  -> 125.81
+   Sep full        -> 650
+   Oct K=6, MD=31  -> 125.81
+
+Notes:
+  • Satellite/mileage are computed per month using K for that month.
+  • Fees, order‑discount, deposit, and first‑month promo apply to the FIRST invoice only.
+  • Taxes are computed per invoice on its taxable base.
+
+-------------------------------------------------------------------------------
+10) Validation & Edge Handling
+-------------------------------------------------------------------------------
+• If a unit has no available rates (D=W=M=0 or missing) in a month: treat time‑cost as 0
+  and surface a validation warning (UI). The invoice stays computable.
+• Weekly blocks NEVER cross months; pricing is month‑local.
+• Rounding is 2 decimals at line level. Sums use those rounded numbers for auditability.
+• Deposit, one‑time fees, order‑level discount, first‑month promo: FIRST month only.
+• First‑month promo applies ONLY to TIME‑COST (after per‑line discounts), NOT to extras/fees.
+• Taxes (GST/PST) are computed per invoice month on (merch after order discount + taxable fees).
+
+-------------------------------------------------------------------------------
+11) Implementation Tips
+-------------------------------------------------------------------------------
+• Keep the pricing core pure (no DOM). Accept the payload, return invoices[].
+• Return audit fields: basis, per_day_used, K, MD, and rounded line amounts.
+• Unit tests: cover single‑month partials, weeks with remainder, full months,
+  multi‑month with partial start/end, and tie‑breaks.
+• Persist both parent totals and per‑month invoices for reporting/filtering.
